@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>QUIZ-X</title>
+  <style>
+    * {
+      margin: 0; padding: 0; box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    body {
+      background: linear-gradient(145deg, #dbeafe, #f0f4ff);
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .main-heading {
+      font-size: 2.5rem;
+      font-family: serif;
+      margin-bottom: 20px;
+      background: linear-gradient(to right, #071014, #020b1a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 2px 2px 8px yellowgreen;
+    }
+    .quiz-box {
+      width: 100%;
+      max-width: 550px;
+      background: #f9fafb;
+      border-radius: 15px;
+      box-shadow: 0 10px 20px antiquewhite;
+      padding: 25px;
+      display: none;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .question-count { font-weight: bold; color: #4b5563; }
+    .question { font-size: 1.2rem; color: #1f2937; }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .option {
+      padding: 12px 15px;
+      border-radius: 10px;
+      background: #e0f2fe;
+      cursor: pointer;
+      transition: 0.3s;
+      border: 2px solid transparent;
+      box-shadow: 0 3px 5px rgba(0,0,0,0.1);
+    }
+    .option:hover { background: #bae6fd; }
+
+    .option.correct {
+      background: #86efac !important;
+      box-shadow: 0 0 10px #22c55e;
+    }
+    .option.wrong {
+      background: #fca5a5 !important;
+      box-shadow: 0 0 10px #ef4444;
+    }
+
+    .progress-bar {
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress {
+      height: 100%;
+      background: linear-gradient(to right, #22d3ee, #3b82f6);
+      transform: scaleX(1);
+      transform-origin: left;
+      transition: transform 0.1s linear;
+    }
+
+    .result-modal, .name-modal, .leaderboard-box {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      visibility: hidden;
+      opacity: 0;
+      transition: 0.3s ease;
+      z-index: 1000;
+    }
+    .result-modal.active, .name-modal.active, .leaderboard-box.active {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .popup {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 0 30px rgba(0,0,0,0.2);
+    }
+    .popup h2 {
+      color: #1f2937;
+      margin-bottom: 10px;
+    }
+
+    .stars {
+      font-size: 1.5rem;
+      color: gold;
+      margin: 10px 0;
+    }
+
+    .leaderboard-list {
+      text-align: left;
+      margin-top: 10px;
+      font-size: 0.95rem;
+      color: #1f2937;
+    }
+
+    button {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      margin-top: 10px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+    }
+
+    button:hover {
+      background: #2563eb;
+      transform: scale(1.05);
+    }
+
+    input[type="text"] {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      width: 100%;
+      margin-bottom: 15px;
+    }
+
+    .top-buttons {
+      margin-bottom: 15px;
+      display: flex;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="main-heading">QUIZ-X: The Ultimate Brain Hunt</div>
+
+  <div class="top-buttons">
+    <button onclick="showLeaderboard()">🏆 Leaderboard</button>
+  </div>
+
+  <div class="quiz-box" id="quizBox">
+    <div class="question-count">Question <span id="qNum">1</span>/15</div>
+    <div class="question" id="question">Loading...</div>
+    <div class="options" id="options"></div>
+    <div class="progress-bar"><div class="progress" id="progress"></div></div>
+  </div>
+
+  <div class="name-modal" id="nameModal">
+    <div class="popup">
+      <h2>Enter Your Name</h2>
+      <input type="text" id="playerName" placeholder="Your name..."/>
+      <button onclick="startQuiz()">Start Quiz</button>
+    </div>
+  </div>
+
+  <div class="result-modal" id="resultModal">
+    <div class="popup">
+      <h2>Quiz Complete!</h2>
+      <p>Your Score: <span id="scoreText"></span>/15</p>
+      <div class="stars" id="starDisplay"></div>
+      <button onclick="restartQuiz()">🔁 Restart Quiz</button>
+    </div>
+  </div>
+
+  <div class="leaderboard-box" id="leaderboardBox">
+    <div class="popup">
+      <h2>🏆 Leaderboard</h2>
+      <div class="leaderboard-list" id="leaderboard"></div>
+      <button onclick="closeLeaderboard()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      { q: "HTML stands for?", o: ["Hyper Text Markup Language", "HighText Machine Language", "Hyper Tabular Markup Language", "None"], a: 0 },
+      { q: "CSS used for?", o: ["Designing", "Programming", "Database", "Routing"], a: 0 },
+      { q: "JavaScript is ___?", o: ["Programming Language", "Database", "Library", "Framework"], a: 0 },
+      { q: "Which tag is for image?", o: ["<pic>", "<src>", "<img>", "<image>"], a: 2 },
+      { q: "Which is not a JS datatype?", o: ["String", "Boolean", "Float", "Undefined"], a: 2 },
+      { q: "setTimeout is in ___?", o: ["Python", "Java", "JavaScript", "C++"], a: 2 },
+      { q: "CSS box model includes?", o: ["Margin", "Padding", "Border", "All"], a: 3 },
+      { q: "Which of these is a framework?", o: ["React", "HTML", "CSS", "JS"], a: 0 },
+      { q: "Which keyword creates variable?", o: ["new", "var", "this", "create"], a: 1 },
+      { q: "DOM stands for?", o: ["Document Object Model", "Data Object Management", "Digital Optical Model", "None"], a: 0 },
+      { q: "Which company created JS?", o: ["Microsoft", "Netscape", "Sun", "IBM"], a: 1 },
+      { q: "Which one is a pseudo class?", o: [":hover", "::before", "hover", "::after"], a: 0 },
+      { q: "Which one is input type?", o: ["date", "rgb", "span", "link"], a: 0 },
+      { q: "Which tag is used for table row?", o: ["<tr>", "<td>", "<th>", "<table>"], a: 0 },
+      { q: "Which symbol comments in JS?", o: ["//", "/*", "<!--", "#"], a: 0 }
+    ];
+
+    let currentQ = 0, score = 0, timer, player = "";
+    const qText = document.getElementById("question");
+    const options = document.getElementById("options");
+    const qNum = document.getElementById("qNum");
+    const progress = document.getElementById("progress");
+
+    document.getElementById("nameModal").classList.add("active");
+
+    function startQuiz() {
+      const name = document.getElementById("playerName").value.trim();
+      if (!name) return alert("Please enter your name!");
+      player = name;
+      document.getElementById("nameModal").classList.remove("active");
+      document.getElementById("quizBox").style.display = "flex";
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      clearTimeout(timer);
+      if (currentQ >= questions.length) return showResult();
+      qNum.textContent = currentQ + 1;
+      qText.textContent = questions[currentQ].q;
+      options.innerHTML = "";
+      questions[currentQ].o.forEach((opt, idx) => {
+        const div = document.createElement("div");
+        div.className = "option";
+        div.textContent = opt;
+        div.onclick = () => checkAnswer(div, idx);
+        options.appendChild(div);
+      });
+      animateProgressBar();
+    }
+
+    function animateProgressBar() {
+      let time = 10000;
+      progress.style.transition = 'none';
+      progress.style.transform = 'scaleX(1)';
+      setTimeout(() => {
+        progress.style.transition = `transform ${time}ms linear`;
+        progress.style.transform = 'scaleX(0)';
+      }, 50);
+      timer = setTimeout(() => {
+        currentQ++;
+        loadQuestion();
+      }, time);
+    }
+
+    function checkAnswer(div, idx) {
+      clearTimeout(timer);
+      const isCorrect = idx === questions[currentQ].a;
+      div.classList.add(isCorrect ? 'correct' : 'wrong');
+      if (isCorrect) score++;
+      else options.children[questions[currentQ].a].classList.add('correct');
+      setTimeout(() => {
+        currentQ++;
+        loadQuestion();
+      }, 800);
+    }
+
+    function showResult() {
+      document.getElementById("scoreText").textContent = score;
+      const stars = Math.round((score / 15) * 5);
+      document.getElementById("starDisplay").textContent = "★".repeat(stars) + "☆".repeat(5 - stars);
+      saveToLeaderboard(player, score);
+      document.getElementById("resultModal").classList.add("active");
+    }
+
+    function restartQuiz() {
+      score = 0; currentQ = 0;
+      document.getElementById("resultModal").classList.remove("active");
+      loadQuestion();
+    }
+
+    function saveToLeaderboard(name, score) {
+      let board = JSON.parse(localStorage.getItem("leaderboard") || "[]");
+      board.push({ name, score });
+      board.sort((a, b) => b.score - a.score);
+      board = board.slice(0, 5);
+      localStorage.setItem("leaderboard", JSON.stringify(board));
+    }
+
+    function showLeaderboard() {
+      const board = JSON.parse(localStorage.getItem("leaderboard") || "[]");
+      document.getElementById("leaderboard").innerHTML =
+        board.length === 0 ? "No scores yet." :
+        board.map((entry, i) => `${i + 1}. ${entry.name} – ${entry.score}/15`).join("<br>");
+      document.getElementById("leaderboardBox").classList.add("active");
+    }
+
+    function closeLeaderboard() {
+      document.getElementById("leaderboardBox").classList.remove("active");
+    }
+  </script>
+</body>
+</html>
